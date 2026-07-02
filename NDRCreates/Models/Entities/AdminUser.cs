@@ -61,6 +61,7 @@ namespace NDRCreates.Models.Entities
         public int Id { get; set; }
         public string Title { get; set; }
         public string ThumbnailPath { get; set; }
+        [Required]
         public string Content { get; set; }
         public string UserId { get; set; }
         public BasicUser Author { get; set; }

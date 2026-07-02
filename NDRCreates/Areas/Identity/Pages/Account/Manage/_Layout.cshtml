@@ -1,5 +1,10 @@
-﻿@{
-    if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout !=  null)
+﻿@using Microsoft.AspNetCore.Identity
+@using NDRCreates.Models.Entities
+@inject SignInManager<BasicUser> SignInManager
+@inject UserManager<BasicUser> UserManager
+
+@{
+    if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout != null)
     {
         Layout = parentLayout.ToString();
     }
@@ -9,17 +14,65 @@
     }
 }
 
-<h1>Manage your account</h1>
+<!-- Custom Styles for a Cohesive Look -->
+<style>
+    :root {
+        --primary-color: #5d5cff;
+        --background-color: #f0f2f5;
+        --card-bg-color: #ffffff;
+        --text-color: #333333;
+        --secondary-text-color: #6c757d;
+        --shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
 
-<div>
-    <h2>Change your account settings</h2>
-    <hr />
-    <div class="row">
-        <div class="col-md-3">
-            <partial name="_ManageNav" />
-        </div>
-        <div class="col-md-9">
-            @RenderBody()
+    /* Styles for the custom card container */
+    .custom-card {
+        background-color: var(--card-bg-color);
+        box-shadow: var(--shadow);
+        border: none;
+        border-radius: 12px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        padding: 2rem;
+    }
+
+    /* Styles for titles within the card */
+    .custom-card-title {
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 0.75rem;
+    }
+
+    /* Styles for links to match the new theme */
+    .nav a, a.theme-link {
+        color: var(--primary-color);
+        font-weight: 500;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+        .nav a:hover, a.theme-link:hover {
+            color: #4a49d1;
+        }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card custom-card">
+                <h1 class="text-center custom-card-title mb-4">Manage your account</h1>
+                <p class="text-center text-muted mb-4">Change your account settings and manage your login credentials.</p>
+                <hr />
+                <div class="row">
+                    <div class="col-md-3">
+                        <!-- Navigation is handled by the _ManageNav partial view -->
+                        <partial name="_ManageNav" />
+                    </div>
+                    <div class="col-md-9">
+                        <!-- The main content of the specific management page is rendered here -->
+                        @RenderBody()
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

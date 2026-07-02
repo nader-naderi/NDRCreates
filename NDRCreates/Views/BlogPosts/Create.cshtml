@@ -1,88 +1,185 @@
-﻿@model NDRCreates.Models.Entities.BlogPost
+﻿@model NDRCreates.Models.ViewModels.CreateBlogPostViewModel
 
 @{
     ViewData["Title"] = "Create";
 }
-<head>
-    <link rel="stylesheet" href="~/css/textEditor.css">
-</head>
-<div class="textEditor">
-    <section>
-        <span asp-validation-for="Content" class="text-danger"></span>
-        <div class="button-container">
-            <button onclick="editoroption1()" title="Bold Text">
-                Bold
-            </button>
-            <button onclick="editoroption2()" title="Italic Text">
-                Italic
-            </button>
-            <button onclick="editoroption3()" title="Left Align">
-                <i class="fas fa-align-left"></i>
-            </button>
-            <button onclick="editoroption4()" title="Center Align">
-                <i class="fas fa-align-center"></i>
-            </button>
-            <button onclick="editoroption5()" title="Right Align">
-                <i class="fas fa-align-right"></i>
-            </button>
-            <button onclick="editoroption6()" title="Uppercase Text">
-                Upper Case
-            </button>
-            <button onclick="editoroption7()" title="Lowercase Text">
-                Lower Case
-            </button>
-            <button onclick="editoroption8()" title="Capitalize Text">
-                Capitalize
-            </button>
-            <button onclick="editoroption9()" title="Clear Text">
-                Clear Text
-            </button>
-        </div>
-        <textarea asp-for="Content" id="textarea1" rows="15" placeholder="Your text here...">
-                        </textarea>
-    </section>
-</div>
-<div class="row">
-    <div class="col-md-4">
-        <span asp-validation-for="Content" class="text-danger"></span>
-        <form asp-action="Create">
+
+<style>
+    /* Shared Styles for a Cohesive Look */
+    :root {
+        --primary-color: #5d5cff;
+        --secondary-color: #6c757d;
+        --background-color: #f0f2f5;
+        --card-bg-color: #ffffff;
+        --text-color: #333333;
+        --shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-color);
+    }
+
+    .blog-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+        .page-header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-weight: 400;
+            color: var(--secondary-color);
+        }
+
+    .btn-primary-filled, .btn-secondary-outline, .btn-danger-filled {
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 10px 24px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary-filled {
+        background-color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        color: #ffffff;
+    }
+
+        .btn-primary-filled:hover {
+            background-color: #4a49d1;
+            border-color: #4a49d1;
+        }
+
+    .btn-secondary-outline {
+        background-color: transparent;
+        border: 2px solid var(--secondary-color);
+        color: var(--secondary-color);
+    }
+
+        .btn-secondary-outline:hover {
+            background-color: var(--secondary-color);
+            color: #ffffff;
+        }
+
+    .btn-danger-filled {
+        background-color: #dc3545;
+        border: 2px solid #dc3545;
+        color: #ffffff;
+    }
+
+        .btn-danger-filled:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+
+    /* Form Styles */
+    .form-container {
+        max-width: 900px;
+        margin: 50px auto;
+        padding: 30px;
+        background: var(--card-bg-color);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        transition: border-color 0.3s ease;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(93, 92, 255, 0.25);
+            outline: none;
+        }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.875rem;
+    }
+</style>
+
+<div class="blog-container">
+    <div class="page-header">
+        <h1>Create New Blog Post</h1>
+        <p>Fill out the form below to share your story.</p>
+    </div>
+
+    <div class="form-container">
+        <form asp-action="Create" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
-                <input asp-for="Title" class="form-control" />
+                <label asp-for="Title" class="control-label">Title</label>
+                <input asp-for="Title" class="form-control" placeholder="Enter a catchy title" />
                 <span asp-validation-for="Title" class="text-danger"></span>
             </div>
-           @*  <div class="form-group">
-                <label asp-for="Content" class="control-label"></label>
-                < class="form-control" />
-            </div> *@
             <div class="form-group">
-                <label asp-for="UserId" class="control-label"></label>
+                <label asp-for="Content" class="control-label">Content</label>
+                <textarea asp-for="Content" class="form-control" rows="10" id="content-editor" placeholder="Write your content here..."></textarea>
+                <span asp-validation-for="Content" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ThumbnailImage" class="control-label">Thumbnail Image</label>
+                <input type="file" asp-for="ThumbnailImage" class="form-control" />
+                <span asp-validation-for="ThumbnailImage" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UserId" class="control-label">Author</label>
                 <select asp-for="UserId" class="form-control" asp-items="ViewBag.UserId"></select>
+                <span asp-validation-for="UserId" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="PublishedDate" class="control-label"></label>
-                <input asp-for="PublishedDate" class="form-control" />
-                <span asp-validation-for="PublishedDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label"></label>
+                <label asp-for="CategoryId" class="control-label">Category</label>
                 <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.CategoryId"></select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Submit Post</button>
-            <button type="button" class="btn btn-danger" asp-action="Index">Cancel & Back to List</button>
+            <div class="form-group d-flex justify-content-between align-items-center">
+                <button type="submit" class="btn-primary-filled">Create Post</button>
+                <a asp-action="Index" class="btn-secondary-outline">Back to List</a>
+            </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-<script src="~/js/textEditor.js"></script>
 @section Scripts {
+    <!--
+        To get rid of the "Finish setting up" message and the "Powered by Tiny" banner,
+        you need to register a free API key with TinyMCE.
+        Replace "YOUR_TINYMCE_API_KEY_HERE" with your actual key.
+        You can get a key at https://www.tiny.cloud/pricing/
+    -->
+    <script src="https://cdn.tiny.cloud/1/nzhcol31pbi28b0zrc9016jc077gvcy7m8unmdcem7eify9w/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+        tinymce.init({
+            selector: '#content-editor',
+            plugins: 'advlist autolink lists link image charmap anchor',
+            toolbar_mode: 'floating',
+        });
+    </script>
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 }
-
-</script>

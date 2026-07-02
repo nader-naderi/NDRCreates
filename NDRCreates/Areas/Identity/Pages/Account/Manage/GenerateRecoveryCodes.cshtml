@@ -5,23 +5,108 @@
     ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
 }
 
-<partial name="_StatusMessage" for="StatusMessage" />
-<h3>@ViewData["Title"]</h3>
-<div class="alert alert-warning" role="alert">
-    <p>
-        <span class="glyphicon glyphicon-warning-sign"></span>
-        <strong>Put these codes in a safe place.</strong>
-    </p>
-    <p>
-        If you lose your device and don't have the recovery codes you will lose access to your account.
-    </p>
-    <p>
-        Generating new recovery codes does not change the keys used in authenticator apps. If you wish to change the key
-        used in an authenticator app you should <a asp-page="./ResetAuthenticator">reset your authenticator keys.</a>
-    </p>
-</div>
-<div>
-    <form method="post">
-        <button class="btn btn-danger" type="submit">Generate Recovery Codes</button>
-    </form>
+<!-- Custom Styles for a Cohesive Look -->
+<style>
+    :root {
+        --primary-color: #5d5cff;
+        --background-color: #f0f2f5;
+        --card-bg-color: #ffffff;
+        --text-color: #333333;
+        --secondary-text-color: #6c757d;
+        --shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .custom-card {
+        background-color: var(--card-bg-color);
+        box-shadow: var(--shadow);
+        border: none;
+        border-radius: 12px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        padding: 2rem;
+    }
+
+    .custom-card-title {
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 0.75rem;
+    }
+
+    .btn-danger-filled {
+        background-color: #dc3545;
+        border: 2px solid #dc3545;
+        color: #ffffff;
+        padding: 10px 24px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .btn-danger-filled:hover {
+            background-color: #c82333;
+        }
+
+    a.theme-link {
+        color: var(--primary-color);
+        font-weight: 500;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+        a.theme-link:hover {
+            color: #4a49d1;
+        }
+
+    .custom-warning {
+        padding: 1.5rem;
+        border-radius: 8px;
+        background-color: #fff3cd; /* A light yellow for warnings */
+        border: 1px solid #ffeeba;
+        color: #856404; /* A dark brown for contrast */
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+        .custom-warning .warning-icon {
+            color: #856404;
+            font-size: 2rem;
+        }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card custom-card">
+                <partial name="_StatusMessage" for="StatusMessage" />
+                <h3 class="custom-card-title">@ViewData["Title"]</h3>
+                <div class="custom-warning" role="alert">
+                    <span class="warning-icon"><i class="fas fa-exclamation-triangle"></i></span>
+                    <div>
+                        <p class="font-weight-bold mb-2">
+                            <strong>Put these codes in a safe place.</strong>
+                        </p>
+                        <p class="mb-2">
+                            If you lose your device and don't have the recovery codes, you will lose access to your account.
+                        </p>
+                        <p class="mb-0">
+                            Generating new recovery codes does not change the keys used in authenticator apps. If you wish to change the key
+                            used in an authenticator app, you should <a asp-page="./ResetAuthenticator" class="theme-link">reset your authenticator keys.</a>
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <form method="post">
+                        <button class="w-100 btn-danger-filled" type="submit">Generate Recovery Codes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

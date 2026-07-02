@@ -1,63 +1,182 @@
 ﻿@using Microsoft.AspNetCore.Identity
-@model NDRCreates.Models.Entities.UnityPackage
 @using NDRCreates.Models.Entities
-@inject SignInManager<BasicUser> SignInManager
-@inject UserManager<BasicUser> UserManager
+@model NDRCreates.Models.Entities.UnityPackage
+@inject SignInManager<BasicUser> SignInManager;
+@inject UserManager<BasicUser> UserManager;
 
 @{
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
-
-<div>
-    <hr />
-    <h4>@Model.Title</h4>
-    <img src="@Model.ThumbnailPath" class="packageThumbnailInDetails" alt="@Model.Title" width="50%" height="50%">
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Title)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Title)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Description)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Description)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Version)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Version)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.FilePath)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.FilePath)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.UploadDate)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.UploadDate)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.DownloadCount)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.DownloadCount)
-        </dd>
-    </dl>
-</div>
-<div>
-    @if (SignInManager.IsSignedIn(User) && await UserManager.IsInRoleAsync(await UserManager.GetUserAsync(User), "Admin"))
-    {
-        <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a>
+<!-- Custom Styles for a Cohesive Look and UX Improvements -->
+<style>
+    :root {
+        --primary-color: #5d5cff;
+        --secondary-color: #6c757d;
+        --background-color: #f0f2f5;
+        --card-bg-color: #ffffff;
+        --text-color: #333333;
+        --secondary-text-color: #6c757d;
+        --shadow: 0 8px 20px rgba(0,0,0,0.08);
     }
-    
-    <a asp-action="Index">Back to List</a>
+
+    body {
+        background-color: var(--background-color);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .container-custom {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .custom-card {
+        background-color: var(--card-bg-color);
+        box-shadow: var(--shadow);
+        border: none;
+        border-radius: 12px;
+        padding: 2.5rem;
+    }
+
+    .custom-card-title {
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .custom-card-subtitle {
+        color: var(--secondary-text-color);
+        margin-bottom: 2rem;
+    }
+
+    .btn-primary-filled {
+        background-color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        color: #ffffff;
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .btn-primary-filled:hover {
+            background-color: #4a49d1;
+        }
+
+    .btn-secondary-filled {
+        background-color: var(--secondary-color);
+        border: 2px solid var(--secondary-color);
+        color: #ffffff;
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .btn-secondary-filled:hover {
+            background-color: #5a6268;
+        }
+
+    .thumbnail-preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .thumbnail-preview-item {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+        .thumbnail-preview-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+    .package-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+        .package-details-grid .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+            .package-details-grid .detail-item strong {
+                font-size: 0.9rem;
+                color: var(--secondary-text-color);
+                font-weight: 500;
+            }
+
+            .package-details-grid .detail-item span {
+                font-size: 1rem;
+                color: var(--text-color);
+                font-weight: 600;
+            }
+</style>
+
+<div class="container-custom py-5">
+    <div class="custom-card">
+        <h1 class="custom-card-title">@Model?.Title</h1>
+        <p class="custom-card-subtitle">by @Model?.User?.UserName</p>
+
+        @if (Model?.ThumbnailPath != null && Model.ThumbnailPath.Any())
+        {
+            <div class="thumbnail-preview-grid">
+                <img src="@Model.ThumbnailPath" class="card-img-top" alt="@Model.Title">
+            </div>
+            <hr class="my-4" />
+        }
+
+        <div class="package-details-grid">
+            <div class="detail-item">
+                <strong>Version</strong>
+                <span>@Model?.Version</span>
+            </div>
+            <div class="detail-item">
+                <strong>Published Date</strong>
+                <span>@Model?.UploadDate.ToShortDateString()</span>
+            </div>
+            <div class="detail-item">
+                <strong>Downloads</strong>
+                <span>@Model?.DownloadCount</span>
+            </div>
+        </div>
+
+        <h4>Description</h4>
+        <div class="card p-4 my-4" style="background-color: var(--background-color);">
+            <p style="white-space: pre-wrap;">@Model?.Description</p>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <a asp-controller="UnityPackages" asp-action="Download" asp-route-id="@Model?.Id" class="btn-primary-filled">
+                <i class="fas fa-download me-2"></i> Download
+            </a>
+            <div>
+                @if (SignInManager.IsSignedIn(User) && await UserManager.IsInRoleAsync(await UserManager.GetUserAsync(User), "Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn-primary-filled me-2">Edit</a>
+                }
+                <a asp-action="Index" class="btn-secondary-filled">Back to List</a>
+            </div>
+        </div>
+    </div>
 </div>

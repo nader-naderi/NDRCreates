@@ -1,75 +1,506 @@
 ﻿@using NDRCreates.Models.ViewModels
 @model UploadPackageViewModel
 
-<form asp-action="Create" enctype="multipart/form-data">
-    <div class="form-group">
-        <label asp-for="Title" class="control-label"></label>
-        <input asp-for="Title" class="form-control" />
-        <span asp-validation-for="Title" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Description" class="control-label"></label>
-        <input asp-for="Description" class="form-control" />
-        <span asp-validation-for="Description" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Version" class="control-label"></label>
-        <input asp-for="Version" class="form-control" />
-        <span asp-validation-for="Version" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="PackageFiles" class="control-label">Package file(s)</label>
-        <input id="packageInput" asp-for="PackageFiles" type="file" multiple class="form-control" />
-        <span asp-validation-for="PackageFiles" class="text-danger"></span>
-        <div id="packagePreview"></div>
-    </div>
-    <div class="form-group">
-        <label asp-for="ThumbnailFiles" class="control-label">Thumbnail image(s)</label>
-        <input id="thumbnailInput" asp-for="ThumbnailFiles" type="file" multiple class="form-control" />
-        <span asp-validation-for="ThumbnailFiles" class="text-danger"></span>
-        <div id="thumbnailPreview"></div>
-    </div>
-    <button type="submit" class="btn btn-primary">Upload</button>
-    <button type="button" class="btn btn-secondary" onclick="location.href='/home/index'">Cancel</button>
-    <div id="loading" style="display: none;">
-        <img src="/img/loading.gif" alt="Loading..." />
-    </div>
-</form>
+<!-- Custom Styles for a Cohesive Look and UX Improvements -->
+<style>
+	:root {
+		--primary-color: #5d5cff;
+		--secondary-color: #6c757d;
+		--background-color: #f0f2f5;
+		--card-bg-color: #ffffff;
+		--text-color: #333333;
+		--secondary-text-color: #6c757d;
+		--shadow: 0 8px 20px rgba(0,0,0,0.08);
+		--success-color: #28a745;
+		--error-color: #dc3545;
+	}
+
+	body {
+		background-color: var(--background-color);
+		font-family: 'Inter', sans-serif;
+	}
+
+	.container-custom {
+		max-width: 900px;
+		margin: 0 auto;
+		padding: 2rem;
+	}
+
+	.custom-card {
+		background-color: var(--card-bg-color);
+		box-shadow: var(--shadow);
+		border: none;
+		border-radius: 12px;
+		padding: 2.5rem;
+	}
+
+	.custom-card-title {
+		font-weight: 600;
+		color: var(--text-color);
+		margin-bottom: 0.5rem;
+	}
+
+	.custom-card-subtitle {
+		color: var(--secondary-text-color);
+		margin-bottom: 2rem;
+	}
+
+	.btn-primary-filled {
+		background-color: var(--primary-color);
+		border: 2px solid var(--primary-color);
+		color: #ffffff;
+		padding: 12px 30px;
+		font-weight: 600;
+		border-radius: 8px;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+	}
+
+		.btn-primary-filled:hover {
+			background-color: #4a49d1;
+		}
+
+	.btn-secondary-filled {
+		background-color: var(--secondary-color);
+		border: 2px solid var(--secondary-color);
+		color: #ffffff;
+		padding: 12px 30px;
+		font-weight: 600;
+		border-radius: 8px;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+	}
+
+		.btn-secondary-filled:hover {
+			background-color: #5a6268;
+		}
+
+	.form-group-custom {
+		margin-bottom: 1.5rem;
+	}
+
+	.form-floating-custom > .form-control {
+		border-radius: 8px;
+		height: 60px;
+		border-color: #ddd;
+	}
+
+	.form-floating-custom > label {
+		color: var(--secondary-text-color);
+		transition: all 0.2s ease-in-out;
+	}
+
+	.form-floating-custom > .form-control:focus ~ label,
+	.form-floating-custom > .form-control:not(:placeholder-shown) ~ label {
+		opacity: 0.65;
+		transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+	}
+
+
+	/* File upload styling */
+	.file-upload-box {
+		border: 2px dashed #ddd;
+		border-radius: 12px;
+		padding: 2rem;
+		text-align: center;
+		cursor: pointer;
+		transition: border-color 0.3s ease, background-color 0.3s ease;
+	}
+
+		.file-upload-box:hover, .file-upload-box.drag-over {
+			border-color: var(--primary-color);
+			background-color: #f9f9ff;
+		}
+
+		.file-upload-box p {
+			color: var(--secondary-text-color);
+			margin: 0;
+		}
+
+			.file-upload-box p strong {
+				color: var(--primary-color);
+				cursor: pointer;
+			}
+
+	.file-preview-list {
+		margin-top: 1rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	.file-preview-item {
+		background-color: #f1f1f1;
+		border-radius: 8px;
+		padding: 0.5rem 1rem;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+		.file-preview-item .icon {
+			font-size: 1rem;
+		}
+
+		.file-preview-item .filename {
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			max-width: 150px;
+		}
+
+	.thumbnail-preview-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 1rem;
+		margin-top: 1rem;
+	}
+
+	.thumbnail-preview-item {
+		position: relative;
+		border-radius: 8px;
+		overflow: hidden;
+		box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+	}
+
+		.thumbnail-preview-item img {
+			width: 100%;
+			height: auto;
+			display: block;
+		}
+
+
+	/* Loading spinner */
+	.loading-spinner-container {
+		display: none;
+		justify-content: center;
+		align-items: center;
+		margin-top: 2rem;
+	}
+
+	.loading-spinner {
+		width: 40px;
+		height: 40px;
+		border: 4px solid #f3f3f3;
+		border-top: 4px solid var(--primary-color);
+		border-radius: 50%;
+		animation: spin 1s linear infinite;
+	}
+
+
+	100% {
+		transform: rotate(360deg);
+	}
+
+
+	/* Modal/Popup Styles */
+	.popup-overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background-color: rgba(0, 0, 0, 0.5);
+		display: none;
+		justify-content: center;
+		align-items: center;
+		z-index: 1000;
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+
+		.popup-overlay.show {
+			opacity: 1;
+		}
+
+	.popup-content {
+		background-color: var(--card-bg-color);
+		padding: 2rem;
+		border-radius: 12px;
+		box-shadow: var(--shadow);
+		max-width: 500px;
+		width: 90%;
+		text-align: center;
+		position: relative;
+		transform: scale(0.9);
+		transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+	}
+
+	.popup-overlay.show .popup-content {
+		transform: scale(1);
+	}
+
+	.popup-icon {
+		font-size: 3rem;
+		margin-bottom: 1rem;
+	}
+
+	.popup-icon-success {
+		color: var(--success-color);
+	}
+
+	.popup-icon-error {
+		color: var(--error-color);
+	}
+
+	.popup-title {
+		font-size: 1.5rem;
+		font-weight: 600;
+		color: var(--text-color);
+		margin-bottom: 0.5rem;
+	}
+
+	.popup-message {
+		color: var(--secondary-text-color);
+		margin-bottom: 1.5rem;
+		text-align: left; /* Align error messages to the left for better readability */
+	}
+</style>
+
+<div class="container-custom py-5">
+	<div class="custom-card">
+		<h3 class="custom-card-title">Upload New Package</h3>
+		<p class="custom-card-subtitle">Fill in the details and upload your Unity package and thumbnail.</p>
+		<form asp-action="Create" enctype="multipart/form-data" id="uploadForm">
+			<div class="form-group-custom">
+				<div class="form-floating-custom">
+					<input asp-for="Title" class="form-control" placeholder="Package Title" aria-required="true" />
+					<label asp-for="Title">Package Title</label>
+				</div>
+				<span asp-validation-for="Title" class="text-danger"></span>
+			</div>
+			<div class="form-group-custom">
+				<div class="form-floating-custom">
+					<input asp-for="Description" class="form-control" placeholder="Description" aria-required="true" />
+					<label asp-for="Description">Description</label>
+				</div>
+				<span asp-validation-for="Description" class="text-danger"></span>
+			</div>
+			<div class="form-group-custom">
+				<div class="form-floating-custom">
+					<input asp-for="Version" class="form-control" placeholder="Version" aria-required="true" />
+					<label asp-for="Version">Version</label>
+				</div>
+				<span asp-validation-for="Version" class="text-danger"></span>
+			</div>
+
+			<div class="form-group-custom">
+				<label for="packageInput" class="control-label">Package File(s)</label>
+				<div class="file-upload-box" id="packageDropZone">
+					<p>Drag and drop your files here, or <strong>browse</strong></p>
+					<input id="packageInput" asp-for="PackageFiles" type="file" multiple class="d-none" />
+				</div>
+				<div id="packagePreview" class="file-preview-list"></div>
+				<span asp-validation-for="PackageFiles" class="text-danger"></span>
+			</div>
+
+			<div class="form-group-custom">
+				<label for="thumbnailInput" class="control-label">Thumbnail Image(s)</label>
+				<div class="file-upload-box" id="thumbnailDropZone">
+					<p>Drag and drop images here, or <strong>browse</strong></p>
+					<input id="thumbnailInput" asp-for="ThumbnailFiles" type="file" multiple accept="image/*" class="d-none" />
+				</div>
+				<div id="thumbnailPreview" class="thumbnail-preview-grid"></div>
+				<span asp-validation-for="ThumbnailFiles" class="text-danger"></span>
+			</div>
+
+			<div class="d-flex justify-content-between align-items-center mt-4">
+				<button type="submit" class="btn-primary-filled" id="uploadButton">Upload</button>
+				<a href="/home/index" class="btn-secondary-filled">Cancel</a>
+			</div>
+
+			<div id="loading" class="loading-spinner-container">
+				<div class="loading-spinner"></div>
+			</div>
+		</form>
+	</div>
+</div>
+
+<!-- Popup/Modal HTML -->
+<div id="popup" class="popup-overlay">
+	<div class="popup-content">
+		<div id="popupIcon" class="popup-icon"></div>
+		<h4 id="popupTitle" class="popup-title"></h4>
+		<ul id="popupMessageList" class="list-unstyled mb-0 popup-message"></ul>
+		<p id="popupGeneralMessage" class="popup-message"></p>
+		<button id="closePopupButton" class="popup-close-btn">Close</button>
+	</div>
+</div>
+
 <script>
+	document.addEventListener('DOMContentLoaded', () => {
+		const uploadForm = document.getElementById('uploadForm');
+		const uploadButton = document.getElementById('uploadButton');
+		const loadingSpinner = document.getElementById('loading');
+		const popup = document.getElementById('popup');
+		const popupIcon = document.getElementById('popupIcon');
+		const popupTitle = document.getElementById('popupTitle');
+		const popupMessageList = document.getElementById('popupMessageList');
+		const popupGeneralMessage = document.getElementById('popupGeneralMessage');
+		const closePopupButton = document.getElementById('closePopupButton');
 
-    document.querySelector('form').addEventListener('submit', (event) => {
-        event.preventDefault();
-        document.getElementById('loading').style.display = 'block';
-        // Add your custom form submission code here (e.g., AJAX request)
-    });
+		// --- Package File Upload Logic ---
+		const packageInput = document.getElementById('packageInput');
+		const packageDropZone = document.getElementById('packageDropZone');
+		const packagePreview = document.getElementById('packagePreview');
 
-    // Preview for package files
-    document.getElementById('packageInput').addEventListener('change', (event) => {
-        const packagePreview = document.getElementById('packagePreview');
-        const files = event.target.files;
+		packageDropZone.addEventListener('click', () => packageInput.click());
+		packageDropZone.addEventListener('dragover', (e) => {
+			e.preventDefault();
+			packageDropZone.classList.add('drag-over');
+		});
+		packageDropZone.addEventListener('dragleave', () => packageDropZone.classList.remove('drag-over'));
+		packageDropZone.addEventListener('drop', (e) => {
+			e.preventDefault();
+			packageDropZone.classList.remove('drag-over');
+			packageInput.files = e.dataTransfer.files;
+			handlePackageFiles();
+		});
+		packageInput.addEventListener('change', handlePackageFiles);
 
-        files.forEach((file) => {
-            const packageElement = document.createElement('package');
-            packageElement.controls = true;
-            packageElement.style.maxWidth = '100%';
-            packageElement.src = URL.createObjectURL(file);
+		function handlePackageFiles() {
+			packagePreview.innerHTML = '';
+			Array.from(packageInput.files).forEach(file => {
+				const item = document.createElement('div');
+				item.className = 'file-preview-item';
+				item.innerHTML = `<span class="icon">&#x1F4E6;</span> <span class="filename">${file.name}</span>`;
+				packagePreview.appendChild(item);
+			});
+		}
 
-            packagePreview.appendChild(packageElement);
-        });
-    });
+		// --- Thumbnail File Upload Logic ---
+		const thumbnailInput = document.getElementById('thumbnailInput');
+		const thumbnailDropZone = document.getElementById('thumbnailDropZone');
+		const thumbnailPreview = document.getElementById('thumbnailPreview');
 
-    // Preview for thumbnail images
-    document.getElementById('thumbnailInput').addEventListener('change', (event) => {
-        const thumbnailPreview = document.getElementById('thumbnailPreview');
-        const files = event.target.files;
+		thumbnailDropZone.addEventListener('click', () => thumbnailInput.click());
+		thumbnailDropZone.addEventListener('dragover', (e) => {
+			e.preventDefault();
+			thumbnailDropZone.classList.add('drag-over');
+		});
+		thumbnailDropZone.addEventListener('dragleave', () => thumbnailDropZone.classList.remove('drag-over'));
+		thumbnailDropZone.addEventListener('drop', (e) => {
+			e.preventDefault();
+			thumbnailDropZone.classList.remove('drag-over');
+			thumbnailInput.files = e.dataTransfer.files;
+			handleThumbnailFiles();
+		});
+		thumbnailInput.addEventListener('change', handleThumbnailFiles);
 
-        files.forEach((file) => {
-            const imgElement = document.createElement('img');
-            imgElement.style.maxWidth = '100%';
-            imgElement.src = URL.createObjectURL(file);
+		function handleThumbnailFiles() {
+			thumbnailPreview.innerHTML = '';
+			Array.from(thumbnailInput.files).forEach(file => {
+				const item = document.createElement('div');
+				item.className = 'thumbnail-preview-item';
+				const img = document.createElement('img');
+				img.src = URL.createObjectURL(file);
+				item.appendChild(img);
+				thumbnailPreview.appendChild(item);
+			});
+		}
 
-            thumbnailPreview.appendChild(imgElement);
-        });
-    });
+		// --- Form Submission Logic ---
+		uploadForm.addEventListener('submit', async (event) => {
+			event.preventDefault();
 
+			uploadButton.disabled = true;
+			loadingSpinner.style.display = 'flex';
+
+			const formData = new FormData(uploadForm);
+
+			try {
+				const response = await fetch('/UnityPackages/Create', {
+					method: 'POST',
+					body: formData
+				});
+
+				if (response.ok) {
+					// Successful upload
+					showPopup(true, 'Your package has been uploaded successfully!', null);
+					setTimeout(() => {
+						window.location.href = '/UnityPackages/Index';
+					}, 3000); // Redirect after 3 seconds
+				} else if (response.status === 400) {
+					// Server-side validation errors
+					const errorHtml = await response.text();
+					const tempDiv = document.createElement('div');
+					tempDiv.innerHTML = errorHtml;
+
+					const validationSpans = tempDiv.querySelectorAll('.text-danger');
+					const errors = [];
+					validationSpans.forEach(span => {
+						const text = span.innerText.trim();
+						if (text !== '') {
+							errors.push(text);
+						}
+					});
+
+					showPopup(false, 'Please correct the following issues:', errors);
+
+				} else {
+					// Generic error
+					showPopup(false, `An unexpected error occurred. Status: ${response.status}`, null);
+				}
+			} catch (error) {
+				// Network error
+				showPopup(false, `Network error: ${error.message}. Please check your connection and try again.`, null);
+			} finally {
+				loadingSpinner.style.display = 'none';
+				uploadButton.disabled = false;
+			}
+		});
+
+		function showPopup(isSuccess, generalMessage, errorList) {
+			// Clear previous content
+			popupMessageList.innerHTML = '';
+			popupGeneralMessage.innerText = '';
+
+			if (isSuccess) {
+				popupIcon.className = 'popup-icon popup-icon-success';
+				popupIcon.innerHTML = '&#10004;'; // Checkmark
+				popupTitle.innerText = 'Upload Successful!';
+				popupGeneralMessage.innerText = generalMessage;
+			} else {
+				popupIcon.className = 'popup-icon popup-icon-error';
+				popupIcon.innerHTML = '&#10006;'; // X mark
+				popupTitle.innerText = 'Upload Failed!';
+				popupGeneralMessage.innerText = generalMessage;
+
+				if (errorList && errorList.length > 0) {
+					errorList.forEach(error => {
+						const li = document.createElement('li');
+						li.innerText = error;
+						popupMessageList.appendChild(li);
+					});
+				}
+			}
+
+			popup.style.display = 'flex';
+			setTimeout(() => {
+				popup.classList.add('show');
+			}, 10);
+		}
+
+		function closePopup() {
+			popup.classList.remove('show');
+			setTimeout(() => {
+				popup.style.display = 'none';
+			}, 300);
+		}
+
+		closePopupButton.addEventListener('click', closePopup);
+		popup.addEventListener('click', (e) => {
+			if (e.target === popup) {
+				closePopup();
+			}
+		});
+	});
 </script>

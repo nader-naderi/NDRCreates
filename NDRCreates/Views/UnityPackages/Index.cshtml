@@ -1,40 +1,142 @@
-﻿@model NDRCreates.Models.DisplayModels.FeedDisplayModel
+﻿@using Microsoft.AspNetCore.Identity
+@model NDRCreates.Models.DisplayModels.FeedDisplayModel
+@using NDRCreates.Models.Entities
+@inject SignInManager<BasicUser> SignInManager
+@inject UserManager<BasicUser> UserManager
+
 @{
     ViewData["Title"] = "Packages Main Page";
 }
 
-<div class="container">
-    <p class="text-center">
-        <a asp-action="Create">Upload New Package</a>
-    </p>
-</div>
-<div class="row">
-
-    @if(Model.Packages.Count <= 0)
-    {
-        <p class="text-center text-black text-bg-primary">No Packages Found.</p>
-        return;
+<style>
+    /* Custom styles for cards and buttons to match the site's theme */
+    .packages-container {
+        padding-top: 2rem;
     }
-    @foreach (var package in Model.Packages)
+
+    .card.custom-card {
+        background-color: var(--card-bg-color);
+        border: none;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        overflow: hidden; /* Ensures the image respects the border-radius */
+    }
+
+        .card.custom-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card.custom-card .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }
+
+    .card-title {
+        font-weight: 600;
+        color: var(--text-color);
+    }
+
+    .card-text {
+        color: var(--secondary-text-color);
+        font-size: 0.9rem;
+    }
+
+    .btn-primary-filled {
+        background-color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        color: #ffffff;
+        padding: 10px 24px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-primary-filled:hover {
+            background-color: #4a49d1;
+            border-color: #4a49d1;
+        }
+
+    .link-no-style {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .card-link-container {
+        position: relative;
+    }
+
+        .card-link-container a {
+            display: block; /* Make the link cover the whole content */
+            text-decoration: none;
+        }
+</style>
+
+<div class="packages-container">
+    @if (SignInManager.IsSignedIn(User) && 
+    await UserManager.IsInRoleAsync(await UserManager.GetUserAsync(User), "Admin"))
     {
-        <div class="card" style="width: 18rem;">
-            <img src="@package.ThumbnailPath" class="card-img-top" alt="@package.Title">
-             <a asp-controller="UnityPackages" asp-action="Details" asp-route-id="@package.Id" >
-                <div class="card-body">
-                    <h5 class="card-title">@package.Title</h5>
-                    <p><i class="fa fa-clock-o"></i> @package.Description</p>
-                    <p><i class="fa fa-clock-o"></i> Version: @package.Version</p>
-                    @if (package.User != null)
-                    {
-                        <p><i class="fa fa-user"></i> Uploaded by: @package.User.UserName</p>
-                    }
-                    else
-                    {
-                        <p>User not found</p>
-                    }
-                    <a asp-controller="UnityPackages" asp-action="Download" asp-route-id="@package.Id" class="btn btn-primary">Download</a>
-                </div>
+        <div class="text-center mb-4">
+            <a asp-action="Create" class="btn btn-primary-filled">
+                <i class="fas fa-upload me-2"></i> Upload New Package
             </a>
+        </div>
+    }
+
+    @if (Model.Packages == null || Model.Packages.Count <= 0)
+    {
+        <div class="alert alert-info text-center" role="alert">
+            <h4 class="alert-heading">No Packages Found</h4>
+            <p>It looks like there are no Unity packages to display at the moment. Please check back later!</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4 justify-content-center">
+            @foreach (var package in Model.Packages)
+            {
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card custom-card h-100">
+                        <!-- Clickable image and content for details page -->
+                        <a asp-controller="UnityPackages" asp-action="Details" asp-route-id="@package.Id" class="link-no-style">
+                            <img src="@package.ThumbnailPath" class="card-img-top" alt="@package.Title">
+                            <div class="card-body">
+                                <h5 class="card-title">@package.Title</h5>
+                                <p class="card-text">
+                                    @package.Description
+                                </p>
+                                <p class="card-text">
+                                    <i class="fas fa-tag"></i> Version: @package.Version
+                                </p>
+                                @if (package.User != null)
+                                {
+                                    <p class="card-text">
+                                        <i class="fas fa-user-circle"></i> Uploaded by: @package.User.UserName
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p class="card-text">
+                                        <i class="fas fa-exclamation-triangle"></i> User not found
+                                    </p>
+                                }
+                            </div>
+                        </a>
+
+                        <!-- Separate button for downloading -->
+                        <div class="card-footer bg-transparent border-0 p-3 text-center">
+                            <a asp-controller="UnityPackages" asp-action="Download" asp-route-id="@package.Id" class="btn btn-primary-filled w-100">
+                                <i class="fas fa-download me-2"></i> Download
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
     }
 </div>

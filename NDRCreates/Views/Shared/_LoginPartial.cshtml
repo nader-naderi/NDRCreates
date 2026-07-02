@@ -3,31 +3,49 @@
 @inject SignInManager<BasicUser> SignInManager
 @inject UserManager<BasicUser> UserManager
 
-<ul class="navbar-nav">
-@if (SignInManager.IsSignedIn(User))
-{
-    <li class="nav-item">
-        <a  class="nav-link text-light" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
-    </li>
-    <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link text-light">Logout</button>
-        </form>
-    </li>
+<!-- All styling for nav items is handled by Bootstrap and the main layout's CSS -->
+<!-- Using Bootstrap's responsive navigation list to ensure proper alignment -->
+<ul class="navbar-nav user-actions flex-row align-items-center me-auto mb-2 mb-lg-0">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <!-- Logged-in state with user icon and name -->
+        <li class="nav-item">
+            <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">
+                <i class="fas fa-user-circle"></i> Hello @User.Identity?.Name!
+            </a>
+        </li>
+
+        <!-- Admin Dashboard link for Admin users -->
         @if (await UserManager.IsInRoleAsync(await UserManager.GetUserAsync(User), "Admin"))
         {
             <li class="nav-item">
-                <a asp-controller="Admin" asp-action="Index" class="btn btn-primary">Admin Dashboard</a>
+                <a asp-controller="Admin" asp-action="Index" class="btn-primary-filled nav-link">
+                    <i class="fas fa-tools"></i> Admin Dashboard
+                </a>
             </li>
         }
-}
-else
-{
-    <li class="nav-item">
-        <a class="nav-link text-light" asp-area="Identity" asp-page="/Account/Register">Register</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-light" asp-area="Identity" asp-page="/Account/Login">Login</a>
-    </li>
-}
+
+        <!-- Logout button with icon -->
+        <li class="nav-item">
+            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                <button type="submit" class="btn-link nav-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <!-- Register and Login buttons with modern styling -->
+        <li class="nav-item">
+            <a class="btn-action nav-link" asp-area="Identity" asp-page="/Account/Register">
+                <i class="fas fa-user-plus"></i> Register
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="btn-action nav-link" asp-area="Identity" asp-page="/Account/Login">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </li>
+    }
 </ul>

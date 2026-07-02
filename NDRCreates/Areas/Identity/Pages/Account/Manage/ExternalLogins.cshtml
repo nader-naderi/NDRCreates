@@ -5,49 +5,138 @@
     ViewData["ActivePage"] = ManageNavPages.ExternalLogins;
 }
 
-<partial name="_StatusMessage" for="StatusMessage" />
-@if (Model.CurrentLogins?.Count > 0)
-{
-    <h3>Registered Logins</h3>
-    <table class="table">
-        <tbody>
-            @foreach (var login in Model.CurrentLogins)
-            {
-                <tr>
-                    <td id="@($"login-provider-{login.LoginProvider}")">@login.ProviderDisplayName</td>
-                    <td>
-                        @if (Model.ShowRemoveButton)
-                        {
-                            <form id="@($"remove-login-{login.LoginProvider}")" asp-page-handler="RemoveLogin" method="post">
-                                <div>
-                                    <input asp-for="@login.LoginProvider" name="LoginProvider" type="hidden" />
-                                    <input asp-for="@login.ProviderKey" name="ProviderKey" type="hidden" />
-                                    <button type="submit" class="btn btn-primary" title="Remove this @login.ProviderDisplayName login from your account">Remove</button>
-                                </div>
-                            </form>
-                        }
-                        else
-                        {
-                            @: &nbsp;
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-@if (Model.OtherLogins?.Count > 0)
-{
-    <h4>Add another service to log in.</h4>
-    <hr />
-    <form id="link-login-form" asp-page-handler="LinkLogin" method="post" class="form-horizontal">
-        <div id="socialLoginList">
-            <p>
-                @foreach (var provider in Model.OtherLogins)
+<!-- Custom Styles for a Cohesive Look -->
+<style>
+    :root {
+        --primary-color: #5d5cff;
+        --background-color: #f0f2f5;
+        --card-bg-color: #ffffff;
+        --text-color: #333333;
+        --secondary-text-color: #6c757d;
+        --shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .custom-card {
+        background-color: var(--card-bg-color);
+        box-shadow: var(--shadow);
+        border: none;
+        border-radius: 12px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        padding: 2rem;
+    }
+
+    .custom-card-title {
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 0.75rem;
+    }
+
+    .btn-primary-filled {
+        background-color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        color: #ffffff;
+        padding: 10px 24px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .btn-primary-filled:hover {
+            background-color: #4a49d1;
+        }
+
+    a.theme-link {
+        color: var(--primary-color);
+        font-weight: 500;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+        a.theme-link:hover {
+            color: #4a49d1;
+        }
+
+    /* Table styling for a cleaner look */
+    .table-custom {
+        width: 100%;
+        margin-bottom: 1rem;
+        color: var(--text-color);
+        border-collapse: collapse;
+    }
+
+        .table-custom th, .table-custom td {
+            padding: 0.75rem;
+            vertical-align: top;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .table-custom thead th {
+            vertical-align: bottom;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .table-custom tbody tr:first-child td {
+            border-top: none;
+        }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card custom-card">
+                <partial name="_StatusMessage" for="StatusMessage" />
+                <h3 class="custom-card-title">@ViewData["Title"]</h3>
+                <hr class="mb-4" />
+
+                @if (Model.CurrentLogins?.Count > 0)
                 {
-                    <button id="@($"link-login-button-{provider.Name}")" type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+                    <h4 class="custom-card-title">Registered Logins</h4>
+                    <table class="table table-custom">
+                        <tbody>
+                            @foreach (var login in Model.CurrentLogins)
+                            {
+                                <tr>
+                                    <td id="@($"login-provider-{login.LoginProvider}")">@login.ProviderDisplayName</td>
+                                    <td class="text-end">
+                                        @if (Model.ShowRemoveButton)
+                                        {
+                                            <form id="@($"remove-login-{login.LoginProvider}")" asp-page-handler="RemoveLogin" method="post">
+                                                <div>
+                                                    <input asp-for="@login.LoginProvider" name="LoginProvider" type="hidden" />
+                                                    <input asp-for="@login.ProviderKey" name="ProviderKey" type="hidden" />
+                                                    <button type="submit" class="btn-primary-filled btn-sm" title="Remove this @login.ProviderDisplayName login from your account">Remove</button>
+                                                </div>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            @: &nbsp;
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 }
-            </p>
+                @if (Model.OtherLogins?.Count > 0)
+                {
+                    <h4 class="custom-card-title mt-4">Add another service to log in.</h4>
+                    <hr />
+                    <form id="link-login-form" asp-page-handler="LinkLogin" method="post">
+                        <div id="socialLoginList" class="d-flex flex-wrap gap-2">
+                            @foreach (var provider in Model.OtherLogins)
+                            {
+                                <button id="@($"link-login-button-{provider.Name}")" type="submit" class="btn-primary-filled" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+                            }
+                        </div>
+                    </form>
+                }
+            </div>
         </div>
-    </form>
-}
+    </div>
+</div>

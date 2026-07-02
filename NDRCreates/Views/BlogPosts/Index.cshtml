@@ -1,59 +1,91 @@
-﻿@model IEnumerable<NDRCreates.Models.Entities.BlogPost>
+﻿@using Microsoft.AspNetCore.Identity
+@using NDRCreates.Models.Entities
+@model IEnumerable<NDRCreates.Models.Entities.BlogPost>
+@inject SignInManager<BasicUser> SignInManager;
+@inject UserManager<BasicUser> UserManager;
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Blog";
+
+    // Helper function to strip HTML and truncate text for the excerpt
+    string TruncateHtml(string html, int length)
+    {
+        if (string.IsNullOrEmpty(html))
+        {
+            return string.Empty;
+        }
+
+        var text = System.Text.RegularExpressions.Regex.Replace(html, "<.*?>", String.Empty);
+        return text.Length <= length ? text : text.Substring(0, length) + "...";
+    }
 }
 
-<h1>Index</h1>
+<link rel="stylesheet" href="~/css/site.css" />
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Title)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Content)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Author)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PublishedDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Category)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Title)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Content)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Author.Id)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.PublishedDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Category.Id)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+<div class="container blog-container">
+    <div class="page-header">
+        <h1>Our Blog</h1>
+        <p>A collection of our latest thoughts and insights.</p>
+
+        @if (SignInManager.IsSignedIn(User) && await UserManager.IsInRoleAsync(await UserManager.GetUserAsync(User), "Admin"))
+        {
+            <a asp-action="Create" class="btn btn-primary-filled mt-4">
+                <i class="fas fa-plus-circle"></i>Create New Post
+            </a>
+        }
+    </div>
+
+    <!-- Search Form -->
+    <div class="row justify-content-center mb-5 search-form">
+        <div class="col-lg-6">
+            <form asp-action="Index" method="get">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" placeholder="Search blog posts..." value="@ViewData["CurrentSearch"]">
+                    <button type="submit" class="btn btn-primary-filled">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert-container d-flex justify-content-center">
+            <div class="alert alert-info text-center" role="alert">
+                <h4 class="alert-heading">No Blog Posts Found</h4>
+                <p>It looks like there are no articles to display at the moment. Please check back later!</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var post in Model)
+            {
+                <div class="col-lg-4 col-md-6 d-flex">
+                    <a asp-action="Details" asp-route-id="@post.Id" class="blog-card">
+                        <div class="blog-image-container">
+                            <!-- Use the thumbnail path from the database if available -->
+                            <img src="@(string.IsNullOrEmpty(post.ThumbnailPath) ?
+"https://placehold.co/600x400/5d5cff/ffffff?text=No+Image" : post.ThumbnailPath)" class="blog-image" alt="Blog post thumbnail">
+                        </div>
+                        <div class="blog-content-body">
+                            <h2 class="blog-title">@post.Title</h2>
+                            <div class="blog-meta">
+                                <span><i class="fas fa-user icon"></i>By @(post.Author?.UserName ?? "N/A")</span>
+                                <span><i class="fas fa-calendar-alt icon"></i>@post.PublishedDate.ToString("dd MMM yyyy")</span>
+                            </div>
+                            <p class="blog-excerpt">
+                                @TruncateHtml(post.Content, 120)
+                            </p>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="btn-primary-filled read-more-btn">Read More</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>

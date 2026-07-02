@@ -4,51 +4,251 @@
     ViewData["Title"] = "Edit";
 }
 
-<h1>Edit</h1>
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-<h4>BlogPost</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
+<style>
+    :root {
+        --card-bg-color: #ffffff; /* Example light theme color */
+        --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        --primary-color: #5d5cff;
+        --secondary-color: #6c757d;
+        --danger-color: #dc3545;
+        --text-color: #333333;
+        --secondary-text-color: #666666;
+        --form-border-color: #e0e0e0;
+    }
+
+    .details-container {
+        padding-top: 2rem;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .details-card {
+        background-color: var(--card-bg-color);
+        border: none;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: 2rem;
+    }
+
+    .details-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .details-title {
+        font-weight: 700;
+        color: var(--text-color);
+        font-size: 2.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .control-label {
+        font-weight: 500;
+        color: var(--secondary-text-color);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid var(--form-border-color);
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 1rem;
+        width: 100%;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(93, 92, 255, 0.25);
+            outline: none;
+        }
+
+    .editor-container {
+        border: 1px solid var(--form-border-color);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .toolbar {
+        background: #f1f3f5;
+        padding: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        border-bottom: 1px solid var(--form-border-color);
+    }
+
+        .toolbar button {
+            background: none;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            font-size: 1rem;
+        }
+
+            .toolbar button:hover {
+                background-color: #e0e2e5;
+            }
+
+    .rich-text-editor {
+        min-height: 350px;
+        padding: 15px;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    /* Button Styles */
+    .btn-primary-filled {
+        background-color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        color: #ffffff;
+        padding: 10px 24px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-primary-filled:hover {
+            background-color: #4a49d1;
+            border-color: #4a49d1;
+        }
+
+    .btn-secondary-outline {
+        background-color: transparent;
+        border: 2px solid var(--secondary-color);
+        color: var(--secondary-color);
+        padding: 10px 24px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-secondary-outline:hover {
+            background-color: var(--secondary-color);
+            color: #ffffff;
+        }
+
+</style>
+
+<div class="details-container">
+    <div class="details-card">
+        <div class="details-header">
+            <h1 class="details-title">Edit Blog Post</h1>
+            <p class="text-center text-muted mb-4">Make changes and save your updates.</p>
+        </div>
+        <form asp-action="Edit" id="editForm">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="PublishedDate" />
+
+            <!-- Blog Post Title -->
             <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
+                <label asp-for="Title" class="control-label">Post Title</label>
                 <input asp-for="Title" class="form-control" />
                 <span asp-validation-for="Title" class="text-danger"></span>
             </div>
+
+            <!-- Rich Text Editor for Content -->
             <div class="form-group">
-                <label asp-for="Content" class="form-label"></label>
-                <textarea asp-for="Content" class="form-control" rows="5"></textarea>
+                <label class="control-label">Content</label>
+                <div class="editor-container">
+                    <div class="toolbar">
+                        <button type="button" onclick="formatDoc('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+                        <button type="button" onclick="formatDoc('italic')" title="Italic"><i class="fas fa-italic"></i></button>
+                        <button type="button" onclick="formatDoc('underline')" title="Underline"><i class="fas fa-underline"></i></button>
+                        <button type="button" onclick="formatDoc('insertUnorderedList')" title="Bulleted List"><i class="fas fa-list-ul"></i></button>
+                        <button type="button" onclick="formatDoc('insertOrderedList')" title="Numbered List"><i class="fas fa-list-ol"></i></button>
+                        <button type="button" onclick="formatDoc('createLink')" title="Link"><i class="fas fa-link"></i></button>
+                        <button type="button" onclick="formatDoc('justifyLeft')" title="Left Align"><i class="fas fa-align-left"></i></button>
+                        <button type="button" onclick="formatDoc('justifyCenter')" title="Center Align"><i class="fas fa-align-center"></i></button>
+                        <button type="button" onclick="formatDoc('justifyRight')" title="Right Align"><i class="fas fa-align-right"></i></button>
+                        <button type="button" onclick="formatDoc('undo')" title="Undo"><i class="fas fa-undo"></i></button>
+                        <button type="button" onclick="formatDoc('redo')" title="Redo"><i class="fas fa-redo"></i></button>
+                    </div>
+                    <div id="editor" class="rich-text-editor" contenteditable="true"></div>
+                </div>
+                <!-- The hidden input that will hold the content from the editor -->
+                <input type="hidden" asp-for="Content" id="contentInput" />
                 <span asp-validation-for="Content" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="UserId" class="control-label"></label>
-                <select asp-for="UserId" class="form-control" asp-items="ViewBag.UserId"></select>
-                <span asp-validation-for="UserId" class="text-danger"></span>
+
+            <!-- Hidden fields for now -->
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label asp-for="UserId" class="control-label">Author</label>
+                    <select asp-for="UserId" class="form-control" asp-items="ViewBag.UserId"></select>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label asp-for="CategoryId" class="control-label">Category</label>
+                    <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.CategoryId"></select>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="PublishedDate" class="control-label"></label>
-                <input asp-for="PublishedDate" class="form-control" />
-                <span asp-validation-for="PublishedDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label"></label>
-                <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.CategoryId"></select>
-                <span asp-validation-for="CategoryId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+
+            <div class="d-flex justify-content-between mt-4">
+                <button type="submit" class="btn btn-primary-filled">Save Changes</button>
+                <a asp-action="Index" class="btn btn-secondary-outline">
+                    <i class="fas fa-arrow-left me-2"></i>Back to List
+                </a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+<script>
+    const contentEditor = document.getElementById('editor');
+    const contentInput = document.getElementById('contentInput');
+    const form = document.getElementById('editForm');
+
+    // Function to apply formatting
+    function formatDoc(command, value = null) {
+        if (command === 'createLink') {
+            const url = prompt('Enter the URL:', 'http://');
+            if (url) {
+                document.execCommand(command, false, url);
+            }
+        } else {
+            document.execCommand(command, false, value);
+        }
+        contentEditor.focus();
+    }
+
+    // Set the initial content of the editor from the model
+    window.onload = function() {
+        const initialContent = `@Html.Raw(Model.Content)`;
+        contentEditor.innerHTML = initialContent;
+    };
+
+    // Listen for form submission and update the hidden input with the editor's content
+    form.addEventListener('submit', () => {
+        contentInput.value = contentEditor.innerHTML;
+    });
+</script>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

@@ -1,74 +1,192 @@
 ﻿@{
     ViewData["Title"] = "Home Page";
 }
-<div class="home-main-container">
-    <div class="shape rect ndrcreates-7981e53bfbf0"></div>
-    <div class="card-group d-flex flex-wrap">
-        <div class="card m-2 bg-dark">
-            <img src="~/assets/UnityPackage.png" class="card-img-top"
-                 alt="Responsive Image" />
-            <div class="card-body">
-                <h5 class="card-title text-light">Unity Packages</h5>
-                <p class="card-text text-light">
-                    Enhance your game development journey with my custom Unity packages,
-                    designed to help you create captivating experiences.
-                    Watch the packages in action on my YouTube channel,
-                    where I demonstrate their features and provide valuable insights.
-                </p>
-                <p class="card-text text-light">
-                    <small class="text-muted">Last updated 3 mins ago</small>
-                </p>
-                <a class="btn btn-primary" asp-controller="Unity Packages" asp-action="Index">Click for More</a>
+
+<!-- Google Fonts and Font Awesome for consistency -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Custom Styles for a Cohesive Look -->
+<style>
+    :root {
+        --primary-color: #5d5cff;
+        --background-color: #f0f2f5;
+        --card-bg-color: #ffffff;
+        --text-color: #333333;
+        --secondary-text-color: #6c757d;
+        --shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    body {
+        background-color: var(--background-color);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .home-header {
+        text-align: center;
+        margin-top: 2rem;
+        margin-bottom: 3rem;
+    }
+
+        .home-header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .home-header p {
+            font-weight: 400;
+            font-size: 1.1rem;
+            color: var(--secondary-text-color);
+        }
+
+    .custom-card {
+        background-color: var(--card-bg-color);
+        box-shadow: var(--shadow);
+        border: none;
+        border-radius: 12px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .custom-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+        }
+
+    .custom-card-img {
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .custom-card-body {
+        padding: 1.5rem;
+    }
+
+    .custom-card-title {
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 0.75rem;
+    }
+
+    .custom-card-text {
+        color: var(--secondary-text-color);
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    .btn-primary-filled {
+        background-color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        color: #ffffff;
+        padding: 10px 24px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 1rem;
+    }
+
+        .btn-primary-filled:hover {
+            background-color: #4a49d1;
+        }
+
+    /* Adjustments for the small text */
+    .text-muted-custom {
+        color: var(--secondary-text-color) !important;
+        font-size: 0.8rem;
+    }
+</style>
+
+<div class="home-main-container container-fluid py-5">
+    <div class="home-header">
+        <h1>Welcome to NDRCreates</h1>
+        <p>Explore my projects, blog posts, and resources in game development and software engineering.</p>
+    </div>
+
+    <!-- The new responsive grid for the cards -->
+    <div class="row g-4 justify-content-center">
+        <!-- Unity Packages Card -->
+        <div class="col-lg-3 col-md-6 d-flex">
+            <div class="card custom-card w-100">
+                <img src="~/assets/UnityPackage.png" class="card-img-top custom-card-img" alt="Unity Packages" />
+                <div class="card-body custom-card-body d-flex flex-column">
+                    <h5 class="card-title custom-card-title">Unity Packages</h5>
+                    <p class="card-text custom-card-text">
+                        Enhance your game development journey with my custom Unity packages, designed to help you create captivating experiences. Watch the packages in action on my YouTube channel, where I demonstrate their features and provide valuable insights.
+                    </p>
+                    <p class="card-text mt-auto">
+                        <small class="text-muted-custom">Last updated 3 mins ago</small>
+                    </p>
+                    <a class="btn btn-primary-filled" asp-controller="UnityPackages" asp-action="Index">
+                        <i class="fas fa-box-open"></i> Explore Packages
+                    </a>
+                </div>
             </div>
         </div>
-        <div class="card m-2 bg-dark">
-            <img src="~/assets/BlogSample.png" class="card-img-top"
-                 alt="Palm Springs Road" />
-            <div class="card-body">
-                <h5 class="card-title text-light">Blog</h5>
-                <p class="card-text text-light">
-                    Dive into thought-provoking discussions and enriching content through my blog.
-                    Explore a variety of articles, books, and valuable insights on interesting topics
-                    related to software development, theoretical computer science, game design, and more.
-                </p>
-                <p class="card-text text-light">
-                    <small class="text-muted">Last updated 3 mins ago</small>
-                </p>
-                <a class="btn btn-primary" asp-controller="BlogPosts" asp-action="Index">Click for More</a>
+
+        <!-- Blog Card -->
+        <div class="col-lg-3 col-md-6 d-flex">
+            <div class="card custom-card w-100">
+                <img src="~/assets/BlogSample.png" class="card-img-top custom-card-img" alt="Blog" />
+                <div class="card-body custom-card-body d-flex flex-column">
+                    <h5 class="card-title custom-card-title">Blog</h5>
+                    <p class="card-text custom-card-text">
+                        Dive into thought-provoking discussions and enriching content through my blog. Explore a variety of articles, books, and valuable insights on interesting topics related to software development, theoretical computer science, game design, and more.
+                    </p>
+                    <p class="card-text mt-auto">
+                        <small class="text-muted-custom">Last updated 3 mins ago</small>
+                    </p>
+                    <a class="btn btn-primary-filled" asp-controller="BlogPosts" asp-action="Index">
+                        <i class="fas fa-pen-nib"></i> Read the Blog
+                    </a>
+                </div>
             </div>
         </div>
-        <div class="card m-2 bg-dark">
-            <img src="~/assets/CoursesWallapper.png" class="card-img-top"
-                 alt="Los Angeles Skyscrapers" />
-            <div class="card-body">
-                <h5 class="card-title text-light">Courses</h5>
-                <p class="card-text text-light">
-                    Level up your skills with my Game Development and Programming courses!
-                    Whether you're a beginner or an experienced programmer,
-                    there's something for e veryone. Discover both free and
-                    premium courses tailored to enhance your learning journey.
-                </p>
-                <p class="card-text text-light">
-                    <small class="text-muted">Last updated 3 mins ago</small>
-                </p>
-                <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">Click for More</a>
+
+        <!-- Courses Card -->
+        <div class="col-lg-3 col-md-6 d-flex">
+            <div class="card custom-card w-100">
+                <img src="~/assets/CoursesWallapper.png" class="card-img-top custom-card-img" alt="Courses" />
+                <div class="card-body custom-card-body d-flex flex-column">
+                    <h5 class="card-title custom-card-title">Courses</h5>
+                    <p class="card-text custom-card-text">
+                        Level up your skills with my Game Development and Programming courses! Whether you're a beginner or an experienced programmer, there's something for everyone. Discover both free and premium courses tailored to enhance your learning journey.
+                    </p>
+                    <p class="card-text mt-auto">
+                        <small class="text-muted-custom">Last updated 3 mins ago</small>
+                    </p>
+                    <a class="btn btn-primary-filled" asp-controller="UnityPackages" asp-action="Index">
+                        <i class="fas fa-graduation-cap"></i> View Courses
+                    </a>
+                </div>
             </div>
         </div>
-        <div class="card m-2 bg-dark">
-            <img src="~/assets/portfolioImgRect.png" class="card-img-top"
-                 alt="Los Angeles Skyscrapers" />
-            <div class="card-body">
-                <h5 class="card-title text-light">Portfolio</h5>
-                <p class="card-text text-light">
-                    Explore my collection of software and game development projects
-                    that showcase my technical skills, creativity, and passion for coding.
-                </p>
-                <p class="card-text text-light">
-                    <small class="text-muted">Last updated 3 mins ago</small>
-                </p>
-                <a class="btn btn-primary" asp-controller="Portfolio" asp-action="Index">Click for More</a>
+
+        <!-- Portfolio Card -->
+        <div class="col-lg-3 col-md-6 d-flex">
+            <div class="card custom-card w-100">
+                <img src="~/assets/portfolioImgRect.png" class="card-img-top custom-card-img" alt="Portfolio" />
+                <div class="card-body custom-card-body d-flex flex-column">
+                    <h5 class="card-title custom-card-title">Portfolio</h5>
+                    <p class="card-text custom-card-text">
+                        Explore my collection of software and game development projects that showcase my technical skills, creativity, and passion for coding.
+                    </p>
+                    <p class="card-text mt-auto">
+                        <small class="text-muted-custom">Last updated 3 mins ago</small>
+                    </p>
+                    <a class="btn btn-primary-filled" asp-controller="Portfolio" asp-action="Index">
+                        <i class="fas fa-laptop-code"></i> View Portfolio
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 </div>
-
